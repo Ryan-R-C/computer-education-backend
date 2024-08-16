@@ -1,6 +1,7 @@
 import mongoose from "mongoose"
 
-const urlConnection = "REMOVED_MONGODB_URI"
+
+const urlConnection = process.env.DATABASE_URL
 
 mongoose.connect(urlConnection);
 
