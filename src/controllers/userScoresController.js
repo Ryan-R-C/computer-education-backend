@@ -2,100 +2,79 @@ import userScores from "../models/UserScore.js";
 
 class UserScoreController {
 
-  static listUserScores = (req, res) => {
-    const query = req.query
-
-    userScores.find(query)
-      .exec((_err, userScores) => {
-        res.status(200).json(userScores)
-  })
+  static listUserScores = async (req, res) => {
+    try {
+      const result = await userScores.find(req.query);
+      res.status(200).json(result);
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static listUserScoreById = (req, res) => {
-    const id = req.params.id;
-
-    userScores.findById(id)
-      .exec((err, userScores) => {
-      if(err) {
-        res.status(400).send({message: `${err.message} - Id not not localized.`})
-      } else {
-        res.status(200).send(userScores);
-      }
-    })
+  static listUserScoreById = async (req, res) => {
+    try {
+      const result = await userScores.findById(req.params.id);
+      res.status(200).send(result);
+    } catch (err) {
+      res.status(400).send({message: `${err.message} - Id not not localized.`});
+    }
   }
 
-  static createUserScore = (req, res) => {
-    let userScore = new userScores(req.body);
+  static createUserScore = async (req, res) => {
+    const userScore = new userScores(req.body);
 
-    userScore.save((err) => {
-      if(err) {
-        res.status(500).send({message: `${err.message} - faild to create userScore.`})
-      } else {
-        res.status(201).send(userScore.toJSON())
-      }
-    })
+    try {
+      await userScore.save();
+      res.status(201).send(userScore.toJSON());
+    } catch (err) {
+      res.status(500).send({message: `${err.message} - faild to create userScore.`});
+    }
   }
 
-  static updateUserScore = (req, res) => {
-    const id = req.params.id;
-
-    userScores.findByIdAndUpdate(id, {$set: req.body}, (err) => {
-      if(!err) {
-        res.status(200).send({message: 'UserScore updated successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static updateUserScore = async (req, res) => {
+    try {
+      await userScores.findByIdAndUpdate(req.params.id, {$set: req.body});
+      res.status(200).send({message: 'UserScore updated successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static deleteUserScore = (req, res) => {
-    const id = req.params.id;
-
-    userScores.findByIdAndDelete(id, (err) => {
-      if(!err){
-        res.status(200).send({message: 'UserScore deleted successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static deleteUserScore = async (req, res) => {
+    try {
+      await userScores.findByIdAndDelete(req.params.id);
+      res.status(200).send({message: 'UserScore deleted successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
+  static createOrUpdateUser = async (req, res) => {
+    const { user, task, hits, misses } = req.body;
 
-  static createOrUpdateUser = (req, res) => {
-
-    const { body } = req
-
-    const { user, task, hits, misses, level} = body
-    
-    if(body._id) delete body._id;
-
-
-    userScores.findOneAndUpdate(
-      {
-        user: user,
-        task: task,
-      },
-      { 
-        $set: {
-          user,
-          task
+    try {
+      await userScores.findOneAndUpdate(
+        {
+          user: user,
+          task: task,
         },
-        $inc: {
-          hits, 
-          misses, 
-          level: 1
+        {
+          $set: {
+            user,
+            task
+          },
+          $inc: {
+            hits,
+            misses,
+            level: 1
           }
-      },
-      { upsert: true  }, 
-      ( (err) => {
-        if(!err){
-          res.status(200).send({message: 'UserScore created/updated successfully'})
-        } else {
-          res.status(500).send({message: err.message})
-        }
-      })
-      )
-      
+        },
+        { upsert: true }
+      );
+      res.status(200).send({message: 'UserScore created/updated successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 }
 
