@@ -1,68 +1,54 @@
 import subtasks from "../models/Question.js";
 
 class SubtaskController {
-
-  static listQuestions = (req, res) => {
-    const query = req.query
-
-    subtasks.find(query)
-      .populate('options')
-      .exec((_err, subtasks) => {
-        res.status(200).json(subtasks)
-  })
+  static listQuestions = async (req, res) => {
+    try {
+      const result = await subtasks.find(req.query)
+        .populate('options');
+      res.status(200).json(result);
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static listQuestionById = (req, res) => {
-    const id = req.params.id;
-
-    subtasks.findById(id)
-      .populate('options')
-      .exec((err, subtasks) => {
-      if(err) {
-        res.status(400).send({message: `${err.message} - Id not not localized.`})
-      } else {
-        res.status(200).send(subtasks);
-      }
-    })
+  static listQuestionById = async (req, res) => {
+    try {
+      const result = await subtasks.findById(req.params.id)
+        .populate('options');
+      res.status(200).send(result);
+    } catch (err) {
+      res.status(400).send({message: `${err.message} - Id not not localized.`});
+    }
   }
 
-  static createQuestion = (req, res) => {
-    let question = new subtasks(req.body);
+  static createQuestion = async (req, res) => {
+    const question = new subtasks(req.body);
 
-    question.save((err) => {
-
-      if(err) {
-        res.status(500).send({message: `${err.message} - faild to create question.`})
-      } else {
-        res.status(201).send(question.toJSON())
-      }
-    })
+    try {
+      await question.save();
+      res.status(201).send(question.toJSON());
+    } catch (err) {
+      res.status(500).send({message: `${err.message} - faild to create question.`});
+    }
   }
 
-  static updateQuestion = (req, res) => {
-    const id = req.params.id;
-
-    subtasks.findByIdAndUpdate(id, {$set: req.body}, (err) => {
-      if(!err) {
-        res.status(200).send({message: 'Question updated successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static updateQuestion = async (req, res) => {
+    try {
+      await subtasks.findByIdAndUpdate(req.params.id, {$set: req.body});
+      res.status(200).send({message: 'Question updated successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static deleteQuestion = (req, res) => {
-    const id = req.params.id;
-
-    subtasks.findByIdAndDelete(id, (err) => {
-      if(!err){
-        res.status(200).send({message: 'Question deleted successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static deleteQuestion = async (req, res) => {
+    try {
+      await subtasks.findByIdAndDelete(req.params.id);
+      res.status(200).send({message: 'Question deleted successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
-
 }
 
 export default SubtaskController

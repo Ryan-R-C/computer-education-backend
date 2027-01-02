@@ -1,63 +1,51 @@
 import users from "../models/User.js";
 
 class UserController {
-
-  static listUsers = (req, res) => {
-    const query = req.query
-
-    users.find(query)
-      .exec((_err, users) => {
-        res.status(200).json(users)
-  })
+  static listUsers = async (req, res) => {
+    try {
+      const result = await users.find(req.query);
+      res.status(200).json(result);
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static listUserById = (req, res) => {
-    const id = req.params.id;
-
-    users.findById(id)
-      .exec((err, users) => {
-      if(err) {
-        res.status(400).send({message: `${err.message} - Id not not localized.`})
-      } else {
-        res.status(200).send(users);
-      }
-    })
+  static listUserById = async (req, res) => {
+    try {
+      const result = await users.findById(req.params.id);
+      res.status(200).send(result);
+    } catch (err) {
+      res.status(400).send({message: `${err.message} - Id not not localized.`});
+    }
   }
 
-  static createUser = (req, res) => {
-    let user = new users(req.body);
+  static createUser = async (req, res) => {
+    const user = new users(req.body);
 
-    user.save((err) => {
-      if(err) {
-        res.status(500).send({message: `${err.message} - faild to create user.`})
-      } else {
-        res.status(201).send(user.toJSON())
-      }
-    })
+    try {
+      await user.save();
+      res.status(201).send(user.toJSON());
+    } catch (err) {
+      res.status(500).send({message: `${err.message} - faild to create user.`});
+    }
   }
 
-  static updateUser = (req, res) => {
-    const id = req.params.id;
-
-    users.findByIdAndUpdate(id, {$set: req.body}, (err) => {
-      if(!err) {
-        res.status(200).send({message: 'User updated successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static updateUser = async (req, res) => {
+    try {
+      await users.findByIdAndUpdate(req.params.id, {$set: req.body});
+      res.status(200).send({message: 'User updated successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static deleteUser = (req, res) => {
-    const id = req.params.id;
-
-    users.findByIdAndDelete(id, (err) => {
-      if(!err){
-        res.status(200).send({message: 'User deleted successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static deleteUser = async (req, res) => {
+    try {
+      await users.findByIdAndDelete(req.params.id);
+      res.status(200).send({message: 'User deleted successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 }
 
