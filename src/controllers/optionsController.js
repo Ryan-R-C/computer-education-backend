@@ -1,66 +1,52 @@
 import options from "../models/Option.js";
 
 class OptionController {
-
-  static listOptions = (req, res) => {
-    const query = req.query
-
-    options.find(query)
-      .exec((_err, options) => {
-        res.status(200).json(options)
-  })
+  static listOptions = async (req, res) => {
+    try {
+      const result = await options.find(req.query);
+      res.status(200).json(result);
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static listOptionById = (req, res) => {
-    const id = req.params.id;
-
-    options.findById(id)
-      .exec((err, options) => {
-      if(err) {
-        res.status(400).send({message: `${err.message} - Id not not localized.`})
-      } else {
-        res.status(200).send(options);
-      }
-    })
+  static listOptionById = async (req, res) => {
+    try {
+      const result = await options.findById(req.params.id);
+      res.status(200).send(result);
+    } catch (err) {
+      res.status(400).send({message: `${err.message} - Id not not localized.`});
+    }
   }
 
-  static createOption = (req, res) => {
-    let option = new options(req.body);
+  static createOption = async (req, res) => {
+    const option = new options(req.body);
 
-    option.save((err) => {
-
-      if(err) {
-        res.status(500).send({message: `${err.message} - faild to create option.`})
-      } else {
-        res.status(201).send(option.toJSON())
-      }
-    })
+    try {
+      await option.save();
+      res.status(201).send(option.toJSON());
+    } catch (err) {
+      res.status(500).send({message: `${err.message} - faild to create option.`});
+    }
   }
 
-  static updateOption = (req, res) => {
-    const id = req.params.id;
-
-    options.findByIdAndUpdate(id, {$set: req.body}, (err) => {
-      if(!err) {
-        res.status(200).send({message: 'Option updated successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static updateOption = async (req, res) => {
+    try {
+      await options.findByIdAndUpdate(req.params.id, {$set: req.body});
+      res.status(200).send({message: 'Option updated successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
 
-  static deleteOption = (req, res) => {
-    const id = req.params.id;
-
-    options.findByIdAndDelete(id, (err) => {
-      if(!err){
-        res.status(200).send({message: 'Option deleted successfully'})
-      } else {
-        res.status(500).send({message: err.message})
-      }
-    })
+  static deleteOption = async (req, res) => {
+    try {
+      await options.findByIdAndDelete(req.params.id);
+      res.status(200).send({message: 'Option deleted successfully'});
+    } catch (err) {
+      res.status(500).send({message: err.message});
+    }
   }
-
 }
 
 export default OptionController
